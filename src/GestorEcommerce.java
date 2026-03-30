@@ -56,4 +56,12 @@ public class GestorEcommerce {
         );
     }
 
+    public static Producto deporteConMasStockOpcional(List<Producto> products) {
+        return products.stream().filter(p -> p.getCategoria().equals("Deporte") && p.getStock() > 10).map(Producto::getNombre).findFirst().orElse("Producto inexistente");
+    }
+
+    public static List<String> enStockOrdenadosAlfabeticamente(List<Producto> products) {
+        return products.stream().filter(p -> p.getStock() > 0 && p.getNombre().length() >= 5).sorted(Comparator.comparting(Producto::getNombre)).map(p -> new ProductoDTO(p.getNombre())).toList();
+    }
+
 }
