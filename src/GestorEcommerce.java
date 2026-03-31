@@ -56,12 +56,40 @@ public class GestorEcommerce {
         );
     }
 
-    public static Producto deporteConMasStockOpcional(List<Producto> products) {
+    public static String deporteConMasStockOpcional(List<Producto> products) {
         return products.stream().filter(p -> p.getCategoria().equals("Deporte") && p.getStock() > 10).map(Producto::getNombre).findFirst().orElse("Producto inexistente");
     }
 
-    public static List<String> enStockOrdenadosAlfabeticamente(List<Producto> products) {
-        return products.stream().filter(p -> p.getStock() > 0 && p.getNombre().length() >= 5).sorted(Comparator.comparting(Producto::getNombre)).map(p -> new ProductoDTO(p.getNombre())).toList();
+    public static List<ProductoDTO> enStockOrdenadosAlfabeticamente(List<Producto> products) {
+        return products.stream().filter(p -> p.getStock() > 0 && p.getNombre().length() >= 5).sorted(Comparator.comparing(Producto::getNombre)).map(p -> new ProductoDTO(p.getNombre())).toList();
+    }
+
+    public static ProductoDTO productoMasBarato(List<Producto> products) {
+        return products.stream()
+                .map(p -> new ProductoDTO(p.getNombre(), p.getPrecio() * p.getStock()))
+                .min(Comparator.comparing(ProductoDTO::getPrecio))
+                .orElseThrow(() -> new RuntimeException("Error al obtener data"));
+    }
+
+    public static Integer stockTotal(List<Producto> products) {
+        double average = products.stream().mapToInt(Producto::getStock).average().orElse(0.0);
+        return products.stream()
+                .filter(p -> p.getStock() > average)
+                .mapToInt(Producto::getStock)
+                .sum();
+    }
+
+    public static Map<String, Integer> totalPorCategoria(List<Producto> products) {
+
+        Map<String, Long> count = products.stream().collect(Collectors.groupingBy(Producto::getCategoria,Collectors.counting()));
+        return products.stream()
+                .collect(Collectors.groupingBy(
+                        Producto::getCategoria,
+                        Collectors.summingInt(Producto::getStock)))
+                .entrySet()
+                .stream()
+                .filter(entry -> count.get(entry.getKey()) > 2)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
 }
