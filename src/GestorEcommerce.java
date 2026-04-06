@@ -92,4 +92,15 @@ public class GestorEcommerce {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    public static List<Producto> productosConDescuento(List<Producto> products) {
+        return products.stream()
+                .map(p -> {
+                    double precio = p.getPrecio();
+                    p.getStock() > 20
+                            ? new Producto(p.getNombre(), precio - (precio * 0.15), p.getCateogria())
+                            : p
+                })
+                .toList();
+    }
+
 }
