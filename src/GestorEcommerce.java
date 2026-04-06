@@ -103,4 +103,12 @@ public class GestorEcommerce {
                 .toList();
     }
 
+    public static double gananciaTotalInventario(List<Producto> products) {
+        return products.stream()
+                .mapToDouble(p -> p.getCategoria().equals("Electronica")
+                        ? p.getPrecio() * 0.35 * p.getStock()
+                        : p.getPrecio() * 0.55) * p.getStock()
+                .sum();
+    }
+
 }
